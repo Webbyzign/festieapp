@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOORSHOW 2026 | Bold & Raw</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Outfit:wght@100;400;900&display=swap');
+        
+        :root {
+            --black: #000000;
+            --white: #ffffff;
+            --yellow: #FFD700;
+        }
+
+        body { 
+            background: var(--black); 
+            color: var(--white); 
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        .font-bold-wide { font-family: 'Syncopate', sans-serif; font-weight: 700; text-transform: uppercase; }
+        
+        ::selection { background: var(--yellow); color: var(--black); }
+
+        /* Custom Cursor */
+        .custom-cursor {
+            width: 15px;
+            height: 15px;
+            background: var(--yellow);
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-difference: difference;
+        }
+
+        /* Horizontal Scroll Logic */
+        .horizontal-container { width: 300vw; display: flex; flex-wrap: nowrap; }
+        .horizontal-item { 
+            width: 100vw; 
+            height: 100vh; 
+            flex-shrink: 0; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* BLOCK REVEAL ANIMATION */
+        .block-reveal {
+            position: relative;
+            display: inline-block;
+            overflow: hidden;
+        }
+        .block-reveal-content {
+            opacity: 0;
+            transition: opacity 0.01s 0.4s;
+        }
+        .block-reveal-panel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--yellow);
+            transform: translateX(-101%);
+            z-index: 2;
+        }
+        .is-active .block-reveal-content { opacity: 1; }
+        .is-active .block-reveal-panel {
+            animation: blockRevealAnim 0.8s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+        }
+
+        @keyframes blockRevealAnim {
+            0% { transform: translateX(-101%); }
+            50% { transform: translateX(0); }
+            100% { transform: translateX(101%); }
+        }
+
+        .outline-text {
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.1);
+        }
+
+        .bg-yellow-accent { background-color: var(--yellow); color: var(--black); }
+
+        /* Stat Section Styling */
+        .stat-box {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+        }
+        .stat-box:hover {
+            background: var(--yellow);
+            color: var(--black);
+            border-color: var(--yellow);
+        }
+
+        /* Pin-Rotate Section Styles */
+        .pin-card {
+            position: relative;
+            display: flex;
+            padding: 10vh 8vw;
+            justify-content: space-between;
+            background: var(--white);
+            color: var(--black);
+            border-bottom: 2px solid var(--black);
+            perspective: 1000px;
+            min-height: 100vh;
+        }
+
+        .pin-card .overlay {
+            position: absolute;
+            inset: 0;
+            background: var(--yellow);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .pin-card span {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 8vw;
+            font-weight: 700;
+            opacity: 0.1;
+        }
+
+        .pin-card-content {
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .pin-card h2 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 4vw;
+            margin-bottom: 2rem;
+            line-height: 1;
+        }
+
+        .pin-card img {
+            width: 100%;
+            height: 50vh;
+            object-fit: cover;
+            filter: grayscale(100%);
+            border: 4px solid black;
+        }
+
+        .pin-card p {
+            margin-top: 1.5rem;
+            line-height: 1.4;
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+
+        /* Curved Loop Styles */
+        .curve-section {
+            height: 60vh;
+            background: var(--black);
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .curved-text-svg {
+            width: 100%;
+            height: auto;
+            transform: scale(1.5);
+        }
+
+        .curved-text-path {
+            font-family: 'Syncopate', sans-serif;
+            font-weight: 700;
+            font-size: 32px;
+            fill: var(--yellow);
+            text-transform: uppercase;
+            letter-spacing: 10px;
+        }
+
+        /* Schedule Slider Styles */
+        .schedule-card {
+            min-width: 400px;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 40px;
+            background: #0a0a0a;
+            transition: all 0.5s ease;
+        }
+        .schedule-card:hover {
+            border-color: var(--yellow);
+            background: #111;
+        }
+
+        /* Registration Form Styles */
+        .form-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            padding: 1rem 0;
+            width: 100%;
+            color: var(--white);
+            font-size: 1.2rem;
+            transition: border-color 0.3s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--yellow);
+        }
+        .form-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--yellow);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        /* FOOTER MODERN STYLES */
+        .footer-modern {
+            background-color: var(--yellow);
+            color: var(--black);
+            padding: 120px 0 60px 0;
+            position: relative;
+            clip-path: polygon(0 15%, 100% 0, 100% 100%, 0% 100%);
+        }
+
+        .footer-link-item {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 3vw;
+            line-height: 1;
+            display: block;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            padding: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer-link-item:hover {
+            padding-left: 20px;
+            color: var(--white);
+            background-color: var(--black);
+        }
+
+        html.lenis { height: auto; }
+        .lenis-smooth { scroll-behavior: auto !important; }
+    </style>
+</head>
+<body>
+
+    <div class="custom-cursor"></div>
+
+    <nav class="fixed top-0 w-full z-50 p-6 flex justify-between items-center mix-blend-difference">
+        <div class="font-bold-wide text-xl tracking-tighter text-white">NHIA</div>
+        <div class="bg-yellow-accent px-4 py-1 text-xs font-black tracking-widest uppercase text-black">2026 FEST</div>
+    </nav>
+
+    <section class="h-screen flex flex-col items-center justify-center relative overflow-hidden">
+        <h1 class="text-[18vw] font-bold-wide leading-[0.8] tracking-tighter text-center">
+            NOOR<br><span class="text-white">SHOW</span>
+        </h1>
+        <div class="absolute bottom-20 left-10 max-w-sm hero-desc opacity-0">
+            <p class="text-yellow-400 font-black mb-2">— THE FESTIVAL</p>
+            <p class="text-xs uppercase tracking-widest leading-relaxed">Noorul Huda Islamic Academy presents a convergence of spirit and intellect. Madannoor, Puttur.</p>
+        </div>
+        <div class="absolute bottom-0 left-0 h-[10px] bg-yellow-400 w-0 hero-line"></div>
+    </section>
+
+    <div class="py-4 bg-yellow-accent overflow-hidden whitespace-nowrap border-y-2 border-black">
+        <div class="marquee-inner flex gap-10 font-bold-wide text-2xl items-center text-black">
+            <span>STAGING EXCELLENCE •</span> <span>STAGING EXCELLENCE •</span>
+            <span>STAGING EXCELLENCE •</span> <span>STAGING EXCELLENCE •</span>
+            <span>STAGING EXCELLENCE •</span> <span>STAGING EXCELLENCE •</span>
+        </div>
+    </div>
+
+    <div class="horizontal-wrapper overflow-hidden bg-black">
+        <div class="horizontal-container">
+            <section class="horizontal-item bg-black">
+                <div class="absolute inset-0 outline-text text-[40vw] font-black opacity-10 flex items-center justify-center select-none">01</div>
+                <div class="relative z-10 w-full max-w-6xl px-10 grid md:grid-cols-2 gap-20 items-center">
+                    <div class="order-2 md:order-1">
+                        <div class="block-reveal">
+                            <div class="block-reveal-panel"></div>
+                            <h2 class="text-8xl font-bold-wide block-reveal-content text-yellow-400">STAGE</h2>
+                        </div>
+                        <p class="mt-8 text-xl font-light tracking-wide text-gray-300 border-l-2 border-yellow-400 pl-6">
+                            Where the voice of the academy finds its power. A theatrical arena for oratory, debate, and spiritual performance.
+                        </p>
+                    </div>
+                    <div class="order-1 md:order-2 h-[60vh] overflow-hidden border-4 border-white/10 group">
+                        <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800" class="grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700 w-full h-full object-cover">
+                    </div>
+                </div>
+            </section>
+
+            <section class="horizontal-item bg-white text-black">
+                <div class="absolute inset-0 text-black/5 text-[40vw] font-black flex items-center justify-center select-none">02</div>
+                <div class="relative z-10 w-full max-w-6xl px-10 grid md:grid-cols-2 gap-20 items-center">
+                    <div class="h-[60vh] overflow-hidden border-4 border-black/10 group">
+                        <img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800" class="grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700 w-full h-full object-cover">
+                    </div>
+                    <div>
+                        <div class="block-reveal">
+                            <div class="block-reveal-panel" style="background: black;"></div>
+                            <h2 class="text-8xl font-bold-wide block-reveal-content">NON<br>STAGE</h2>
+                        </div>
+                        <p class="mt-8 text-xl font-bold tracking-tight text-gray-700 border-l-2 border-black pl-6">
+                            The Intellectual Core. Literary prowess, calligraphy, and academic rigor beyond the limelight.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="horizontal-item bg-black">
+                <div class="absolute inset-0 outline-text text-[40vw] font-black opacity-10 flex items-center justify-center select-none">03</div>
+                <div class="relative z-10 w-full max-w-6xl px-10 grid md:grid-cols-2 gap-20 items-center">
+                    <div class="order-2 md:order-1">
+                        <div class="block-reveal">
+                            <div class="block-reveal-panel"></div>
+                            <h2 class="text-8xl font-bold-wide block-reveal-content text-yellow-400">OFF<br>STAGE</h2>
+                        </div>
+                        <p class="mt-8 text-xl font-light tracking-wide text-gray-300 border-l-2 border-yellow-400 pl-6">
+                            A display of technical mastery, writing, and creative problem solving away from the spotlight.
+                        </p>
+                    </div>
+                    <div class="order-1 md:order-2 h-[60vh] overflow-hidden border-4 border-white/10 group">
+                        <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800" class="grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700 w-full h-full object-cover">
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <section class="stats-section py-32 px-10 bg-black">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="font-bold-wide text-4xl mb-20 border-l-4 border-yellow-400 pl-6">By The Numbers</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="stat-box p-10 flex flex-col justify-between h-64 opacity-0 translate-y-10">
+                    <span class="text-xs uppercase tracking-widest opacity-50 font-bold">Years of Excellence</span>
+                    <h3 class="text-7xl font-bold-wide leading-none">25+</h3>
+                </div>
+                <div class="stat-box p-10 flex flex-col justify-between h-64 bg-white text-black opacity-0 translate-y-10">
+                    <span class="text-xs uppercase tracking-widest opacity-50 font-bold">Total Events</span>
+                    <h3 class="text-7xl font-bold-wide leading-none">50+</h3>
+                </div>
+                <div class="stat-box p-10 flex flex-col justify-between h-64 opacity-0 translate-y-10">
+                    <span class="text-xs uppercase tracking-widest opacity-50 font-bold">Student Talent</span>
+                    <h3 class="text-7xl font-bold-wide leading-none">800</h3>
+                </div>
+                <div class="stat-box p-10 flex flex-col justify-between h-64 border-dashed opacity-0 translate-y-10">
+                    <span class="text-xs uppercase tracking-widest opacity-50 font-bold">Prestigious Award</span>
+                    <h3 class="text-7xl font-bold-wide leading-none">#01</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-32 px-10 bg-black overflow-hidden">
+        <div class="max-w-7xl mx-auto grid grid-cols-12 gap-6 items-center">
+            <div class="col-span-12 md:col-span-4 space-y-6">
+                <h2 class="text-6xl font-bold-wide tracking-tighter">THE <br><span class="text-yellow-400">VISION</span></h2>
+                <p class="text-gray-500 uppercase tracking-widest text-xs leading-loose">Capturing the soul of Noorul Huda. Every frame tells a story of devotion and academic brilliance.</p>
+            </div>
+            <div class="col-span-6 md:col-span-4 h-[500px] overflow-hidden translate-y-20 floating-img">
+                <img src="https://images.unsplash.com/photo-1471107340929-a87cd0f5b5f3?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTh8fHdyaXRlcnxlbnwwfHwwfHx8MA%3D%3D" class="w-full h-full object-cover grayscale">
+            </div>
+            <div class="col-span-6 md:col-span-4 h-[400px] overflow-hidden -translate-y-10 floating-img">
+                <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="w-full h-full object-cover grayscale">
+            </div>
+        </div>
+    </section>
+
+    <section class="campus-trigger h-screen relative flex items-center justify-center overflow-hidden">
+        <div class="campus-bg absolute inset-0 scale-[1.5]">
+            <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1600" class="grayscale brightness-50 w-full h-full object-cover">
+        </div>
+        <div class="z-10 text-center">
+            <h2 class="text-[8vw] font-bold-wide outline-text">THE CAMPUS</h2>
+            <div class="h-1 w-20 bg-yellow-400 mx-auto mt-4"></div>
+        </div>
+    </section>
+
+    <div class="pin-rotate-wrapper">
+        <section class="pin-card">
+            <div class="overlay"></div>
+            <span>01</span>
+            <div class="pin-card-content">
+                <h2>STAGE BATTLE</h2>
+                <img src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=800" class="w-full object-cover">
+                <p>The arena of eloquence. High-stakes debate and oratory where students compete for the title of the finest speaker.</p>
+            </div>
+        </section>
+
+        <section class="pin-card">
+            <div class="overlay"></div>
+            <span>02</span>
+            <div class="pin-card-content">
+                <h2>LITERARY</h2>
+                <img src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800" class="w-full object-cover">
+                <p>Where the pen is mightier. Exploring complex jurisprudence and history through deep academic writing challenges.</p>
+            </div>
+        </section>
+
+        <section class="pin-card">
+            <div class="overlay"></div>
+            <span>03</span>
+            <div class="pin-card-content">
+                <h2>CREATIVE</h2>
+                <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800" class="w-full object-cover">
+                <p>Visual storytelling and modern design. Bringing the Academy's dual-education mission to life through art.</p>
+            </div>
+        </section>
+    </div>
+
+    <section class="curve-section">
+        <svg class="curved-text-svg" viewBox="0 0 1000 300">
+            <path id="curvePath" d="M0,150 Q500,300 1000,150" fill="transparent" />
+            <text class="curved-text-path">
+                <textPath xlink:href="#curvePath" startOffset="0%" id="textFlow">
+                    SPIRITUALITY • KNOWLEDGE • TALENT • NOORSHOW • SPIRITUALITY • KNOWLEDGE • TALENT • NOORSHOW •
+                </textPath>
+            </text>
+        </svg>
+    </section>
+
+    <section class="schedule-section py-32 bg-black border-t border-white/10 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-10 mb-20">
+            <h2 class="text-6xl font-bold-wide tracking-tighter">LIVE <span class="text-yellow-400">SCHEDULE</span></h2>
+        </div>
+        <div class="flex gap-10 px-10 schedule-slider">
+            <div class="schedule-card">
+                <p class="text-yellow-400 font-black mb-4">09:00 AM</p>
+                <h3 class="text-2xl font-bold-wide">Inauguration</h3>
+                <p class="text-gray-500 mt-4 text-sm">Grand opening of Noorshow 2026 by prestigious guests.</p>
+            </div>
+            <div class="schedule-card">
+                <p class="text-yellow-400 font-black mb-4">11:30 AM</p>
+                <h3 class="text-2xl font-bold-wide">Oratory Battle</h3>
+                <p class="text-gray-500 mt-4 text-sm">Main Stage: Students compete in multiple languages.</p>
+            </div>
+            <div class="schedule-card">
+                <p class="text-yellow-400 font-black mb-4">02:00 PM</p>
+                <h3 class="text-2xl font-bold-wide">Daff Muttu</h3>
+                <p class="text-gray-500 mt-4 text-sm">A display of traditional rhythmic art and spiritual energy.</p>
+            </div>
+            <div class="schedule-card">
+                <p class="text-yellow-400 font-black mb-4">04:30 PM</p>
+                <h3 class="text-2xl font-bold-wide">Quiz Finale</h3>
+                <p class="text-gray-500 mt-4 text-sm">The ultimate test of Islamic and World History knowledge.</p>
+            </div>
+            <div class="schedule-card">
+                <p class="text-yellow-400 font-black mb-4">08:00 PM</p>
+                <h3 class="text-2xl font-bold-wide">Award Night</h3>
+                <p class="text-gray-500 mt-4 text-sm">Celebrating the winners of Noorshow 2026.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-32 px-10 bg-black border-t border-white/10" id="register">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-20">
+            <div>
+                <h2 class="text-7xl font-bold-wide leading-none mb-8">SECURE<br><span class="text-yellow-400">YOUR SLOT</span></h2>
+                <p class="text-gray-400 max-w-sm uppercase tracking-widest text-sm leading-relaxed">
+                    Join the elite ranks of participants for Noorshow 2026. Limited slots available for Stage and Off-stage events.
+                </p>
+            </div>
+
+            <form class="space-y-10">
+                <div>
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" placeholder="Type your name...">
+                </div>
+                <div>
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" placeholder="Type your email...">
+                </div>
+                <div>
+                    <label class="form-label">Select Category</label>
+                    <select class="form-input">
+                        <option class="bg-black text-white">Stage Event</option>
+                        <option class="bg-black text-white">Non-Stage Event</option>
+                        <option class="bg-black text-white">Off-Stage Event</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-yellow-400 text-black font-black py-6 tracking-[0.5em] hover:bg-white transition-all">SUBMIT APPLICATION</button>
+            </form>
+        </div>
+    </section>
+
+    <footer class="footer-modern">
+        <div class="max-w-7xl mx-auto px-10">
+            <div class="grid md:grid-cols-2 gap-20 items-start">
+                <div class="space-y-4">
+                    <a href="#" class="footer-link-item group transition-all">INSTAGRAM</a>
+                    <a href="#" class="footer-link-item group transition-all">YOUTUBE</a>
+                    <a href="#" class="footer-link-item group transition-all">WHATSAPP</a>
+                    <a href="#" class="footer-link-item group transition-all">ACADEMY</a>
+                </div>
+                <div class="text-right flex flex-col justify-between h-full">
+                    <div class="space-y-2 uppercase tracking-tighter font-black text-2xl">
+                        <p>MADANNOOR, PUTTUR</p>
+                        <p>KERALA-KARNATAKA BORDER</p>
+                        <p>+91 9148802308</p>
+                    </div>
+                    <p class="text-xs font-bold tracking-[0.5em] mt-32 opacity-40 uppercase">© NOORUL HUDA ISLAMIC ACADEMY 2026</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const lenis = new Lenis();
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Cursor
+        const cursor = document.querySelector(".custom-cursor");
+        window.addEventListener("mousemove", (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+        });
+        document.querySelectorAll("a, button, .stat-box, .pin-card, .schedule-card").forEach(el => {
+            el.addEventListener("mouseenter", () => gsap.to(cursor, { scale: 4 }));
+            el.addEventListener("mouseleave", () => gsap.to(cursor, { scale: 1 }));
+        });
+
+        // Hero
+        gsap.to(".hero-line", { width: "100%", duration: 2, ease: "expo.inOut" });
+        gsap.to(".hero-desc", { opacity: 1, y: -20, delay: 1, duration: 1 });
+        gsap.to(".marquee-inner", { xPercent: -30, repeat: -1, duration: 10, ease: "none" });
+
+        // Horizontal Scroll with Block Reveal Logic
+        let hSections = gsap.utils.toArray(".horizontal-item");
+        gsap.to(hSections, {
+            xPercent: -100 * (hSections.length - 1),
+            ease: "none",
+            scrollTrigger: {
+                trigger: ".horizontal-wrapper",
+                pin: true,
+                scrub: 1,
+                end: () => "+=" + document.querySelector(".horizontal-container").offsetWidth,
+                onUpdate: (self) => {
+                    const progress = self.progress;
+                    const index = Math.round(progress * (hSections.length - 1));
+                    hSections.forEach((sec, i) => {
+                        if (i === index) sec.classList.add('is-active');
+                        else sec.classList.remove('is-active');
+                    });
+                }
+            }
+        });
+
+        // Stats
+        gsap.to(".stat-box", {
+            opacity: 1, y: 0, stagger: 0.2, duration: 1,
+            scrollTrigger: { trigger: ".stats-section", start: "top 70%" }
+        });
+
+        // Floating Gallery Parallax
+        gsap.utils.toArray(".floating-img").forEach(img => {
+            gsap.to(img, {
+                y: (index, target) => {
+                    return target.classList.contains('translate-y-20') ? -100 : 100;
+                },
+                ease: "none",
+                scrollTrigger: {
+                    trigger: img,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: true
+                }
+            });
+        });
+
+        // Campus
+        gsap.to(".campus-bg", {
+            scale: 1,
+            scrollTrigger: { trigger: ".campus-trigger", start: "top top", end: "bottom top", scrub: true, pin: true }
+        });
+
+        // Pin-Rotate Logic
+        const pinCards = gsap.utils.toArray(".pin-card");
+        pinCards.forEach((eachCard, index) => {
+            if (index < pinCards.length - 1) {
+                ScrollTrigger.create({
+                    trigger: eachCard, start: "top top",
+                    endTrigger: pinCards[pinCards.length - 1], end: "top top",
+                    pin: true, pinSpacing: false
+                });
+                ScrollTrigger.create({
+                    trigger: pinCards[index + 1], start: "top bottom", end: "top top",
+                    onUpdate: (self) => {
+                        const progress = self.progress;
+                        gsap.set(eachCard, {
+                            scale: 1 - progress * 0.25,
+                            rotation: index % 2 === 0 ? progress * 5 : - progress * 5,
+                            rotationX: index % 2 === 0 ? progress * 40 : - progress * 40,
+                        });
+                        gsap.set(eachCard.querySelector(".overlay"), { opacity: progress * 0.5 });
+                    }
+                });
+            }
+        });
+
+        // Curved Text Scroll Logic
+        gsap.to("#textFlow", {
+            attr: { startOffset: "-50%" },
+            ease: "none",
+            scrollTrigger: {
+                trigger: ".curve-section",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1
+            }
+        });
+
+        // Schedule Slider Logic
+        gsap.to(".schedule-slider", {
+            x: "-50%",
+            ease: "none",
+            scrollTrigger: {
+                trigger: ".schedule-section",
+                start: "top center",
+                end: "bottom center",
+                scrub: 1
+            }
+        });
+
+    </script>
+</body>
+</html>
